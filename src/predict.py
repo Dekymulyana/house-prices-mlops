@@ -1,6 +1,3 @@
-"""
-Modul prediksi: load model dan jalankan inference.
-"""
 import numpy as np
 import pandas as pd
 import joblib
@@ -11,7 +8,6 @@ from src.logger import api_logger as logger
 
 
 def load_model():
-    """Load trained model dan feature names."""
     model_path = os.path.join(MODEL_DIR, "model.pkl")
     features_path = os.path.join(MODEL_DIR, "feature_names.pkl")
 
@@ -25,21 +21,19 @@ def load_model():
     return model, feature_names
 
 
-def predict(input_data: dict) -> float:
-    """Prediksi harga rumah dari input dictionary."""
+def predict(input_data):
     model, feature_names = load_model()
 
-    # Buat DataFrame dari input
     df = pd.DataFrame([input_data])
 
-    # Pastikan kolom sesuai
+    # pastikan kolomnya sesuai sama waktu training
     for col in feature_names:
         if col not in df.columns:
             df[col] = 0
 
     df = df[feature_names]
 
-    # Prediksi (model memprediksi log price, jadi expm1 untuk harga asli)
+    # model prediksi log price, jadi pake expm1 buat dapetin harga asli
     log_pred = model.predict(df)[0]
     price = np.expm1(log_pred)
 

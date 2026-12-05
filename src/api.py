@@ -1,6 +1,3 @@
-"""
-FastAPI application untuk serving model prediksi harga rumah.
-"""
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import Optional
@@ -16,70 +13,61 @@ from src.monitoring import (
 from src.logger import api_logger as logger
 
 
-# --- Pydantic Models ---
 class HouseFeatures(BaseModel):
-    """Schema input fitur rumah untuk prediksi."""
-    MSSubClass: int = Field(default=60, description="Tipe bangunan")
-    LotArea: int = Field(default=8450, description="Luas tanah (sqft)")
-    OverallQual: int = Field(default=7, ge=1, le=10, description="Kualitas keseluruhan (1-10)")
-    OverallCond: int = Field(default=5, ge=1, le=10, description="Kondisi keseluruhan (1-10)")
-    YearBuilt: int = Field(default=2003, description="Tahun dibangun")
-    YearRemodAdd: int = Field(default=2003, description="Tahun renovasi")
-    TotalBsmtSF: float = Field(default=856, description="Luas basement total (sqft)")
-    GrLivArea: int = Field(default=1710, description="Luas living area (sqft)")
-    FullBath: int = Field(default=2, description="Jumlah full bathroom")
-    HalfBath: int = Field(default=1, description="Jumlah half bathroom")
-    BedroomAbvGr: int = Field(default=3, description="Jumlah kamar tidur")
-    KitchenAbvGr: int = Field(default=1, description="Jumlah dapur")
-    TotRmsAbvGrd: int = Field(default=8, description="Total ruangan")
-    Fireplaces: int = Field(default=0, description="Jumlah fireplace")
-    GarageCars: int = Field(default=2, description="Kapasitas garasi (mobil)")
-    GarageArea: float = Field(default=548, description="Luas garasi (sqft)")
-    WoodDeckSF: int = Field(default=0, description="Luas wood deck (sqft)")
-    OpenPorchSF: int = Field(default=0, description="Luas open porch (sqft)")
-    YrSold: int = Field(default=2008, description="Tahun dijual")
-    MoSold: int = Field(default=6, ge=1, le=12, description="Bulan dijual")
-
-    # Fitur turunan (akan dihitung otomatis jika tidak diisi)
-    FirstFlrSF: int = Field(default=856, alias="1stFlrSF", description="Luas lantai 1")
-    SecondFlrSF: int = Field(default=854, alias="2ndFlrSF", description="Luas lantai 2")
-    BsmtFullBath: int = Field(default=1, description="Basement full bathroom")
-    BsmtHalfBath: int = Field(default=0, description="Basement half bathroom")
+    MSSubClass: int = Field(default=60)
+    LotArea: int = Field(default=8450)
+    OverallQual: int = Field(default=7, ge=1, le=10)
+    OverallCond: int = Field(default=5, ge=1, le=10)
+    YearBuilt: int = Field(default=2003)
+    YearRemodAdd: int = Field(default=2003)
+    TotalBsmtSF: float = Field(default=856)
+    GrLivArea: int = Field(default=1710)
+    FullBath: int = Field(default=2)
+    HalfBath: int = Field(default=1)
+    BedroomAbvGr: int = Field(default=3)
+    KitchenAbvGr: int = Field(default=1)
+    TotRmsAbvGrd: int = Field(default=8)
+    Fireplaces: int = Field(default=0)
+    GarageCars: int = Field(default=2)
+    GarageArea: float = Field(default=548)
+    WoodDeckSF: int = Field(default=0)
+    OpenPorchSF: int = Field(default=0)
+    YrSold: int = Field(default=2008)
+    MoSold: int = Field(default=6, ge=1, le=12)
+    FirstFlrSF: int = Field(default=856, alias="1stFlrSF")
+    SecondFlrSF: int = Field(default=854, alias="2ndFlrSF")
+    BsmtFullBath: int = Field(default=1)
+    BsmtHalfBath: int = Field(default=0)
 
     class Config:
         populate_by_name = True
 
 
 class PredictionResponse(BaseModel):
-    """Schema response prediksi."""
     predicted_price: float
     status: str = "success"
 
 
 class HealthResponse(BaseModel):
-    """Schema response health check."""
     status: str
     model_loaded: bool
     system_metrics: dict
 
 
 class MonitoringResponse(BaseModel):
-    """Schema response monitoring."""
     request_stats: dict
     system_metrics: dict
 
 
-# --- FastAPI App ---
 app = FastAPI(
     title="House Price Prediction API",
-    description="API untuk memprediksi harga rumah menggunakan XGBoost model",
+    description="API prediksi harga rumah menggunakan Gradient Boosting",
     version="1.0.0",
 )
 
 
 @app.on_event("startup")
 async def startup_event():
-    """Load model saat API mulai."""
     logger.info("API starting up...")
     try:
         load_model()
@@ -88,15 +76,13 @@ async def startup_event():
         logger.warning("Model belum ada. Jalankan training dulu.")
 
 
-@app.get("/", tags=["General"])
+@app.get("/")
 async def root():
-    """Root endpoint."""
     return {"message": "House Price Prediction API", "docs": "/docs"}
 
 
-@app.get("/health", response_model=HealthResponse, tags=["Monitoring"])
+@app.get("/health", response_model=HealthResponse)
 async def health_check():
-    """Cek kesehatan API dan model."""
     try:
         load_model()
         model_loaded = True
@@ -113,17 +99,15 @@ async def health_check():
     )
 
 
-@app.post("/predict", response_model=PredictionResponse, tags=["Prediction"])
+@app.post("/predict", response_model=PredictionResponse)
 @track_prediction_time
 async def predict_price(features: HouseFeatures):
-    """Prediksi harga rumah berdasarkan fitur yang diberikan."""
     logger.info("Menerima request prediksi")
 
     try:
-        # Convert ke dict
         input_data = features.model_dump(by_alias=True)
 
-        # Tambah fitur engineering
+        # tambahin fitur engineering
         input_data["TotalSF"] = (
             input_data.get("TotalBsmtSF", 0)
             + input_data.get("1stFlrSF", 0)
@@ -153,9 +137,8 @@ async def predict_price(features: HouseFeatures):
         raise HTTPException(status_code=500, detail=f"Prediction error: {str(e)}")
 
 
-@app.get("/monitoring", response_model=MonitoringResponse, tags=["Monitoring"])
+@app.get("/monitoring", response_model=MonitoringResponse)
 async def monitoring():
-    """Endpoint monitoring: statistik request dan metrik sistem."""
     stats = request_tracker.get_stats()
     system = get_system_metrics()
 

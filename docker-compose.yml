@@ -1,7 +1,6 @@
 version: '3.8'
 
 services:
-  # Service utama: FastAPI + Model
   fastapi:
     build: .
     container_name: house-price-api
@@ -19,9 +18,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-    restart: unless-stopped
 
-  # Service MLflow UI untuk monitoring eksperimen
   mlflow:
     build: .
     container_name: mlflow-server
@@ -32,7 +29,6 @@ services:
     command: ["mlflow", "ui", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "mlruns"]
     depends_on:
       - fastapi
-    restart: unless-stopped
 
 volumes:
   mlflow-data:
