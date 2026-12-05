@@ -70,6 +70,35 @@ Kalau pake Docker:
 - API jalan di http://localhost:8000
 - MLflow UI di http://localhost:5000
 
+### 6. Expose API ke public pakai Ngrok
+
+Kalau mau API-nya bisa diakses dari luar (IP public), bisa pake [ngrok](https://ngrok.com/).
+
+```bash
+# install ngrok dulu (kalau belum)
+# download di https://ngrok.com/download atau:
+# brew install ngrok    (mac)
+# snap install ngrok    (linux)
+
+# pastikan API sudah jalan di port 8000, lalu:
+ngrok http 8000
+```
+
+Nanti ngrok kasih URL public, contoh:
+
+```
+Forwarding   https://abc123.ngrok-free.app -> http://localhost:8000
+```
+
+URL itu bisa diakses dari mana aja:
+
+```bash
+# contoh akses dari luar
+curl -X POST https://abc123.ngrok-free.app/predict \
+  -H "Content-Type: application/json" \
+  -d '{"OverallQual": 7, "GrLivArea": 1710, "GarageCars": 2, "TotalBsmtSF": 856, "FullBath": 2, "YearBuilt": 2003}'
+```
+
 ## API Endpoints
 
 - `GET /` - root
@@ -93,4 +122,52 @@ Contoh response:
   "predicted_price": 183058.61,
   "status": "success"
 }
+```
+
+## Monitoring
+
+Ada 3 tempat monitoring di project ini:
+
+### 1. Endpoint `/monitoring`
+
+Buka http://localhost:8000/monitoring untuk lihat statistik request dan kondisi sistem (CPU, RAM, disk).
+
+Contoh response:
+
+```json
+{
+  "request_stats": {
+    "total_requests": 5,
+    "successful_requests": 5,
+    "failed_requests": 0,
+    "success_rate": 100.0
+  },
+  "system_metrics": {
+    "cpu_percent": 7.9,
+    "memory_percent": 73.1,
+    "memory_used_mb": 6561.94,
+    "disk_percent": 3.5
+  }
+}
+```
+
+### 2. Endpoint `/health`
+
+Buka http://localhost:8000/health untuk cek apakah API dan model masih jalan normal.
+
+### 3. MLflow UI
+
+Kalau pake Docker (`docker-compose up`), MLflow UI jalan di http://localhost:5000. Disitu bisa lihat:
+- parameter model yang dipake
+- metrik training (RMSE, MAE, R2)
+- artifact model yang tersimpan
+
+### 4. Log files
+
+Semua log tersimpan di folder `logs/` dalam format JSON. Bisa dibuka pake:
+
+```bash
+cat logs/api_20261205.log
+cat logs/training_20261205.log
+cat logs/preprocessing_20261205.log
 ```
