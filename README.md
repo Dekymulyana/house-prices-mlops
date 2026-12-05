@@ -1,6 +1,6 @@
 # House Price Prediction - MLOps Pipeline
 
-Proyek MLOps untuk prediksi harga rumah menggunakan dataset [House Prices - Advanced Regression Techniques](https://www.kaggle.com/c/house-prices-advanced-regression-techniques) dari Kaggle.
+Proyek MLOps end-to-end untuk prediksi harga rumah menggunakan dataset [House Prices - Advanced Regression Techniques](https://www.kaggle.com/c/house-prices-advanced-regression-techniques) dari Kaggle.
 
 ## Struktur Project
 
@@ -26,74 +26,74 @@ house-prices-mlops/
 
 ## Cara Menjalankan
 
-### 1. Clone repo
+### 1. Clone Repository
 
 ```bash
 git clone https://github.com/Dekymulyana/house-prices-mlops.git
 cd house-prices-mlops
 ```
 
-### 2. Install dependencies
+### 2. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Download dataset
+### 3. Download Dataset
 
-Download dataset dari Kaggle: https://www.kaggle.com/c/house-prices-advanced-regression-techniques/data
+Unduh dataset dari Kaggle: https://www.kaggle.com/c/house-prices-advanced-regression-techniques/data
 
-Taruh file `train.csv`, `test.csv`, dan `sample_submission.csv` ke folder `data/`.
+Letakkan file `train.csv`, `test.csv`, dan `sample_submission.csv` ke dalam folder `data/`.
 
-### 4. Jalankan
+### 4. Menjalankan Secara Lokal
 
 ```bash
-# training + langsung jalankan API
+# melakukan training dan langsung menjalankan API
 python main.py --mode all
 
-# kalau mau training doang
+# hanya melakukan training saja
 python main.py --mode train
 
-# kalau mau jalankan API doang (harus sudah train dulu)
+# hanya menjalankan API saja (model harus sudah di-training terlebih dahulu)
 python main.py --mode serve
 ```
 
-Setelah jalan, buka http://localhost:8000/docs untuk lihat dokumentasi API.
+Setelah berjalan, buka http://localhost:8000/docs untuk melihat dokumentasi API.
 
-### 5. Jalankan pakai Docker
+### 5. Menjalankan dengan Docker
 
 ```bash
 docker-compose up --build
 ```
 
-Kalau pake Docker:
-- API jalan di http://localhost:8000
-- MLflow UI di http://localhost:5000
+Jika menggunakan Docker:
+- API berjalan di http://localhost:8000
+- MLflow UI berjalan di http://localhost:5000
 
-### 6. Expose API ke public pakai Ngrok
+### 6. Expose API ke Public menggunakan Ngrok
 
-Kalau mau API-nya bisa diakses dari luar (IP public), bisa pake [ngrok](https://ngrok.com/).
+Jika ingin API dapat diakses secara publik (IP public), dapat menggunakan [ngrok](https://ngrok.com/).
 
 ```bash
-# install ngrok dulu (kalau belum)
-# download di https://ngrok.com/download atau:
+# install ngrok terlebih dahulu (jika belum tersedia)
+# unduh di https://ngrok.com/download atau:
 # brew install ngrok    (mac)
 # snap install ngrok    (linux)
 
-# pastikan API sudah jalan di port 8000, lalu:
+# pastikan API sudah berjalan di port 8000, kemudian jalankan:
 ngrok http 8000
 ```
 
-Nanti ngrok kasih URL public, contoh:
+Ngrok akan memberikan URL public, contoh:
 
 ```
 Forwarding   https://abc123.ngrok-free.app -> http://localhost:8000
 ```
 
-URL itu bisa diakses dari mana aja:
+URL tersebut dapat diakses dari mana saja:
 
 ```bash
-# contoh akses dari luar
+# contoh akses dari jaringan luar
 curl -X POST https://abc123.ngrok-free.app/predict \
   -H "Content-Type: application/json" \
   -d '{"OverallQual": 7, "GrLivArea": 1710, "GarageCars": 2, "TotalBsmtSF": 856, "FullBath": 2, "YearBuilt": 2003}'
@@ -101,11 +101,11 @@ curl -X POST https://abc123.ngrok-free.app/predict \
 
 ## API Endpoints
 
-- `GET /` - root
-- `GET /health` - cek status API dan model
-- `POST /predict` - prediksi harga rumah
-- `GET /monitoring` - statistik request dan sistem
-- `GET /docs` - dokumentasi Swagger
+- `GET /` - halaman utama
+- `GET /health` - mengecek status API dan model
+- `POST /predict` - melakukan prediksi harga rumah
+- `GET /monitoring` - menampilkan statistik request dan metrik sistem
+- `GET /docs` - dokumentasi Swagger UI
 
 ## Contoh Request Prediksi
 
@@ -126,11 +126,11 @@ Contoh response:
 
 ## Monitoring
 
-Ada 3 tempat monitoring di project ini:
+Terdapat 4 komponen monitoring pada project ini:
 
 ### 1. Endpoint `/monitoring`
 
-Buka http://localhost:8000/monitoring untuk lihat statistik request dan kondisi sistem (CPU, RAM, disk).
+Akses http://localhost:8000/monitoring untuk melihat statistik request dan kondisi sistem (CPU, RAM, disk).
 
 Contoh response:
 
@@ -153,18 +153,18 @@ Contoh response:
 
 ### 2. Endpoint `/health`
 
-Buka http://localhost:8000/health untuk cek apakah API dan model masih jalan normal.
+Akses http://localhost:8000/health untuk memeriksa apakah API dan model berjalan dengan normal.
 
 ### 3. MLflow UI
 
-Kalau pake Docker (`docker-compose up`), MLflow UI jalan di http://localhost:5000. Disitu bisa lihat:
-- parameter model yang dipake
+Jika menggunakan Docker (`docker-compose up`), MLflow UI berjalan di http://localhost:5000. Pada halaman tersebut dapat dilihat:
+- parameter model yang digunakan
 - metrik training (RMSE, MAE, R2)
 - artifact model yang tersimpan
 
-### 4. Log files
+### 4. Log Files
 
-Semua log tersimpan di folder `logs/` dalam format JSON. Bisa dibuka pake:
+Seluruh log tersimpan di dalam folder `logs/` dengan format JSON. Log dapat dilihat dengan perintah:
 
 ```bash
 cat logs/api_20261205.log
