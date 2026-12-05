@@ -26,26 +26,49 @@ house-prices-mlops/
 
 ## Cara Menjalankan
 
-### Lokal
+### 1. Clone repo
+
+```bash
+git clone https://github.com/Dekymulyana/house-prices-mlops.git
+cd house-prices-mlops
+```
+
+### 2. Install dependencies
 
 ```bash
 pip install -r requirements.txt
+```
 
-# training + jalankan API
+### 3. Download dataset
+
+Download dataset dari Kaggle: https://www.kaggle.com/c/house-prices-advanced-regression-techniques/data
+
+Taruh file `train.csv`, `test.csv`, dan `sample_submission.csv` ke folder `data/`.
+
+### 4. Jalankan
+
+```bash
+# training + langsung jalankan API
 python main.py --mode all
 
-# atau training aja
+# kalau mau training doang
 python main.py --mode train
 
-# atau API aja (harus sudah train dulu)
+# kalau mau jalankan API doang (harus sudah train dulu)
 python main.py --mode serve
 ```
 
-### Docker
+Setelah jalan, buka http://localhost:8000/docs untuk lihat dokumentasi API.
+
+### 5. Jalankan pakai Docker
 
 ```bash
 docker-compose up --build
 ```
+
+Kalau pake Docker:
+- API jalan di http://localhost:8000
+- MLflow UI di http://localhost:5000
 
 ## API Endpoints
 
@@ -55,7 +78,7 @@ docker-compose up --build
 - `GET /monitoring` - statistik request dan sistem
 - `GET /docs` - dokumentasi Swagger
 
-## Contoh Request
+## Contoh Request Prediksi
 
 ```bash
 curl -X POST http://localhost:8000/predict \
@@ -63,6 +86,11 @@ curl -X POST http://localhost:8000/predict \
   -d '{"OverallQual": 7, "GrLivArea": 1710, "GarageCars": 2, "TotalBsmtSF": 856, "FullBath": 2, "YearBuilt": 2003}'
 ```
 
-## MLflow
+Contoh response:
 
-Kalau pake Docker, MLflow UI bisa diakses di http://localhost:5000
+```json
+{
+  "predicted_price": 183058.61,
+  "status": "success"
+}
+```
