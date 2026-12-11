@@ -163,11 +163,15 @@ Jika menggunakan Docker (`docker-compose up`), MLflow UI berjalan di http://loca
 - artifact model yang tersimpan
 
 ### 4. Log Files
-
-Seluruh log tersimpan di dalam folder `logs/` dengan format JSON. Log dapat dilihat dengan perintah:
+Log tersimpan di dalam folder `logs/` dengan format JSON. Log dapat dilihat dengan perintah:
 
 ```bash
 cat logs/api_20261205.log
 cat logs/training_20261205.log
 cat logs/preprocessing_20261205.log
 ```
+
+
+## Video Cara Penggunaan 
+
+Link Google Drive :  https://drive.google.com/file/d/1hdKTnCglphUZeAOa4wfBfJx820YIGxRb/view?usp=sharing 
